@@ -147,3 +147,42 @@ unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element)
 
     return 1; // true
 }
+
+/* =========================================================== */
+/*                      ISR-safe Design                        */
+/* =========================================================== */
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+unsigned char RingBuffer_PushFromISR(RingBuffer *rb, const void *element)
+{
+    unsigned char is_full = RingBuffer_IsFull(rb);
+    if (is_full)
+    {
+#if (configUSE_OVERWRITE_MODE == 0)
+        return 0; // false
+#endif
+
+        rb->tail = (rb->tail + 1) % rb->capacity; // advance tail to overwrite oldest data, shift read index
+    }
+
+    RingBuffer_WriteElement_(rb, element);
+
+    rb->head = (rb->head + 1) % rb->capacity;
+
+    return 1; // true
+}
+
+unsigned char RingBuffer_PopFromISR(RingBuffer *rb, void *out_element)
+{
+    if (RingBuffer_IsEmpty(rb))
+    {
+        return 0; // false
+    }
+
+    RingBuffer_ReadElement_(rb, out_element);
+
+    rb->tail = (rb->tail + 1) % rb->capacity;
+
+    return 1; // true
+}
+
+#endif /* configUSE_ISR_SAFE_DESIGN == 1 */
