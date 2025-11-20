@@ -128,15 +128,7 @@ unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element)
         return 0; // false
     }
 
-    unsigned char *out_address = rb->buffer + (rb->tail * rb->element_size);
-#if (configUSE_MEMORY_FUNCTIONS == 1)
-    memcpy(out_element, out_address, rb->element_size);
-#else
-    for (size_t i = 0; i < rb->element_size; i++)
-    {
-        ((unsigned char *)out_element)[i] = out_address[i];
-    }
-#endif
+    RingBuffer_ReadElement_((RingBuffer *)rb, rb->tail, out_element); // cast away constness
 
     // No modification on head, tail, or count
 
