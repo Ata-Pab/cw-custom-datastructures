@@ -13,6 +13,8 @@
  * Reference implementation and explanation:
  * https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/
  * https://serbayozkan.medium.com/g%C3%B6m%C3%BCl%C3%BC-sistemlerde-circular-ring-buffer-kullan%C4%B1m%C4%B1-ve-tasar%C4%B1m%C4%B1-8d3ae63c30e3
+ *
+ * author: Atalay PABUŞÇU
  */
 
 typedef struct
@@ -43,12 +45,15 @@ unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element);
 unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element);
 
 /* Get/Peek Functions */
-unsigned char RingBuffer_Get(const RingBuffer *rb, void *out_element);
-unsigned char RingBuffer_GetAt(const RingBuffer *rb, size_t index, void *out_element);
+inline unsigned char RingBuffer_Get(const RingBuffer *rb, void *out_element)
+{
+    return RingBuffer_Front(rb, out_element); // alias for Front
+}
 
+unsigned char RingBuffer_GetAt(const RingBuffer *rb, size_t index, void *out_element);
 size_t RingBuffer_GetRange(const RingBuffer *rb,
-                            void *out_buffer,
-                            size_t count); // returns copied element count
+                           void *out_buffer,
+                           size_t count); // returns copied element count
 
 #if (configUSE_ISR_SAFE_DESIGN == 1)
 unsigned char RingBuffer_PushFromISR(RingBuffer *rb, const void *element);
