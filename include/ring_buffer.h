@@ -3,7 +3,17 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include <stdbool.h>
+#include "RingBufferConfig.h"
+
+/*
+ * Ring Buffer (Circular Buffer) implementation in C
+ * This implementation supports generic data types by using void pointers.
+ * The user must provide a pre-allocated buffer and specify the size of each element.
+ * 
+ * Reference implementation and explanation:
+ * https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/
+ * https://serbayozkan.medium.com/g%C3%B6m%C3%BCl%C3%BC-sistemlerde-circular-ring-buffer-kullan%C4%B1m%C4%B1-ve-tasar%C4%B1m%C4%B1-8d3ae63c30e3
+*/
 
 typedef struct
 {
@@ -25,8 +35,8 @@ size_t RingBuffer_Size(const RingBuffer *rb);
 size_t RingBuffer_Capacity(const RingBuffer *rb);
 
 /* RingBuffer data manipulation functions */
-bool RingBuffer_Push(RingBuffer *rb, const void *element);
-bool RingBuffer_Pop(RingBuffer *rb, void *out_element);
-bool RingBuffer_Front(const RingBuffer *rb, void *out_element);
+unsigned char RingBuffer_Push(RingBuffer *rb, const void *element);
+unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element);
+unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element);
 
 #endif // RINGBUFFER_H
