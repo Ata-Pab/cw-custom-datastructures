@@ -7,4 +7,4 @@
  */
 
 #define configUSE_STATIC_ALLOCATION 1 /* Static memory allocation */
-#define configUSE_MEMORY_FUNCTIONS 1  /* Use memory functions like memcpy, memset from standard string library */
+#define configUSE_MEMORY_FUNCTIONS 0  /* Use memory functions like memcpy, memset from standard string library */
