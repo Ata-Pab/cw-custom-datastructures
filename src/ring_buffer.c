@@ -11,6 +11,8 @@
  * Reference implementation and explanation:
  * https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/
  * https://serbayozkan.medium.com/g%C3%B6m%C3%BCl%C3%BC-sistemlerde-circular-ring-buffer-kullan%C4%B1m%C4%B1-ve-tasar%C4%B1m%C4%B1-8d3ae63c30e3
+ *
+ * author: Atalay PABUŞÇU
  */
 
 void RingBuffer_Init(RingBuffer *rb, uint8_t *buffer, size_t element_size, size_t capacity)
@@ -146,6 +148,41 @@ unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element)
     // No modification on head, tail, or count
 
     return 1; // true
+}
+
+unsigned char RingBuffer_GetAt(const RingBuffer *rb, size_t index, void *out_element)
+{
+    if (index >= RingBuffer_Size(rb))
+    {
+        return 0; // false
+    }
+
+    size_t real_index = (rb->tail + index) % rb->capacity;
+    unsigned char *src_address = rb->buffer + (real_index * rb->element_size);
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    memcpy(out_element, src_address, rb->element_size);
+#else
+    for (size_t i = 0; i < rb->element_size; i++)
+    {
+        ((unsigned char *)out_element)[i] = src_address[i];
+    }
+#endif
+    return 1; // true
+}
+
+size_t RingBuffer_GetRange(const RingBuffer *rb,
+                           void *out_buffer,
+                           size_t count)
+{
+    size_t available = RingBuffer_Size(rb);
+    size_t to_copy = (count < available) ? count : available;
+    
+    for (size_t i = 0; i < to_copy; i++)
+    {
+        RingBuffer_GetAt(rb, i, (unsigned char *)out_buffer + (i * rb->element_size));
+    }
+
+    return to_copy;
 }
 
 /* =========================================================== */
