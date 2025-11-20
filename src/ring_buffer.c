@@ -20,22 +20,40 @@ void RingBuffer_Init(RingBuffer *rb, uint8_t *buffer, size_t element_size, size_
     rb->capacity = capacity;
     rb->head = 0;
     rb->tail = 0;
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+#else
     rb->count = 0;
+#endif
 }
 
 unsigned char RingBuffer_IsEmpty(const RingBuffer *rb)
 {
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+    return rb->head == rb->tail;
+#else
     return (rb->count == 0);
+#endif
 }
 
 unsigned char RingBuffer_IsFull(const RingBuffer *rb)
 {
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+    return ((rb->head + 1) % rb->capacity) == rb->tail;
+#else
     return (rb->count == rb->capacity);
+#endif
 }
 
 size_t RingBuffer_Size(const RingBuffer *rb)
 {
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+    if (rb->head >= rb->tail)
+        return rb->head - rb->tail;
+
+    return rb->capacity - (rb->tail - rb->head);
+#else
     return rb->count;
+#endif
 }
 
 size_t RingBuffer_Capacity(const RingBuffer *rb)
@@ -43,13 +61,8 @@ size_t RingBuffer_Capacity(const RingBuffer *rb)
     return rb->capacity;
 }
 
-unsigned char RingBuffer_Push(RingBuffer *rb, const void *element)
+static inline void RingBuffer_WriteElement_(RingBuffer *rb, size_t index, const void *element)
 {
-    if (rb->count == rb->capacity)
-    {
-        return 0; // false
-    }
-
     unsigned char *dest_address = rb->buffer + (rb->head * rb->element_size);
 #if (configUSE_MEMORY_FUNCTIONS == 1)
     memcpy(dest_address, element, rb->element_size);
@@ -59,37 +72,58 @@ unsigned char RingBuffer_Push(RingBuffer *rb, const void *element)
         dest_address[i] = ((unsigned char *)element)[i];
     }
 #endif
+}
+
+static inline void RingBuffer_ReadElement_(RingBuffer *rb, size_t index, void *out_element)
+{
+    unsigned char *src_address = rb->buffer + (rb->tail * rb->element_size);
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    memcpy(out_element, src_address, rb->element_size);
+#else
+    for (size_t i = 0; i < rb->element_size; i++)
+    {
+        ((unsigned char *)out_element)[i] = src_address[i];
+    }
+#endif
+}
+
+unsigned char RingBuffer_Push(RingBuffer *rb, const void *element)
+{
+    if (RingBuffer_IsFull(rb))
+    {
+        return 0; // false
+    }
+
+    RingBuffer_WriteElement_(rb, rb->head, element);
 
     rb->head = (rb->head + 1) % rb->capacity;
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+#else
     rb->count++;
+#endif
     return 1; // true
 }
 
 unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element)
 {
-    if (rb->count == 0)
+    if (RingBuffer_IsEmpty(rb))
     {
         return 0; // false
     }
 
-    unsigned char *out_address = rb->buffer + (rb->tail * rb->element_size);
-#if (configUSE_MEMORY_FUNCTIONS == 1)
-    memcpy(out_element, out_address, rb->element_size);
-#else
-    for (size_t i = 0; i < rb->element_size; i++)
-    {
-        ((unsigned char *)out_element)[i] = out_address[i];
-    }
-#endif
+    RingBuffer_ReadElement_(rb, rb->tail, out_element);
 
     rb->tail = (rb->tail + 1) % rb->capacity;
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+#else
     rb->count--;
+#endif
     return 1; // true
 }
 
 unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element)
 {
-    if (rb->count == 0)
+    if (RingBuffer_IsEmpty(rb))
     {
         return 0; // false
     }

@@ -9,11 +9,11 @@
  * Ring Buffer (Circular Buffer) implementation in C
  * This implementation supports generic data types by using void pointers.
  * The user must provide a pre-allocated buffer and specify the size of each element.
- * 
+ *
  * Reference implementation and explanation:
  * https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/
  * https://serbayozkan.medium.com/g%C3%B6m%C3%BCl%C3%BC-sistemlerde-circular-ring-buffer-kullan%C4%B1m%C4%B1-ve-tasar%C4%B1m%C4%B1-8d3ae63c30e3
-*/
+ */
 
 typedef struct
 {
@@ -22,7 +22,10 @@ typedef struct
     size_t capacity;     // number of items buffer can hold
     size_t head;         // write index
     size_t tail;         // read index
-    size_t count;        // number of stored elements
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+#else
+    size_t count; // number of stored elements
+#endif
 } RingBuffer;
 
 /* Initialize RingBuffer with provided buffer, element size, and capacity */
