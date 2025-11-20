@@ -42,6 +42,14 @@ unsigned char RingBuffer_Push(RingBuffer *rb, const void *element);
 unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element);
 unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element);
 
+/* Get/Peek Functions */
+unsigned char RingBuffer_Get(const RingBuffer *rb, void *out_element);
+unsigned char RingBuffer_GetAt(const RingBuffer *rb, size_t index, void *out_element);
+
+size_t RingBuffer_GetRange(const RingBuffer *rb,
+                            void *out_buffer,
+                            size_t count); // returns copied element count
+
 #if (configUSE_ISR_SAFE_DESIGN == 1)
 unsigned char RingBuffer_PushFromISR(RingBuffer *rb, const void *element);
 unsigned char RingBuffer_PopFromISR(RingBuffer *rb, void *out_element);
