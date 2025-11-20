@@ -100,10 +100,20 @@ unsigned char RingBuffer_Push(RingBuffer *rb, const void *element)
     RingBuffer_WriteElement_(rb, element);
 
     rb->head = (rb->head + 1) % rb->capacity;
+
+#if (configUSE_OVERWRITE_MODE == 1)
+    if (is_full)
+    {
+        rb->tail = (rb->tail + 1) % rb->capacity; // advance tail to overwrite oldest data, shift read index
+    }
+    else
+#endif
+    {
 #if (configUSE_ISR_SAFE_DESIGN == 1)
 #else
-    rb->count++;
+        rb->count++;
 #endif
+    }
     return 1; // true
 }
 
