@@ -42,4 +42,9 @@ unsigned char RingBuffer_Push(RingBuffer *rb, const void *element);
 unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element);
 unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element);
 
+#if (configUSE_ISR_SAFE_DESIGN == 1)
+unsigned char RingBuffer_PushFromISR(RingBuffer *rb, const void *element);
+unsigned char RingBuffer_PopFromISR(RingBuffer *rb, void *out_element);
+#endif
+
 #endif // RINGBUFFER_H
