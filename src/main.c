@@ -41,7 +41,7 @@ int main()
     printf("Current count in ring buffer: %zu\n", count);
 
     // Get first element without removing it
-    if (RingBuffer_Front(&rb, &out))
+    if (RingBuffer_Get(&rb, &out))
     {
         printf("Peeked: %d, %d, %s\n", out.x, out.y, out.TAG);
     }

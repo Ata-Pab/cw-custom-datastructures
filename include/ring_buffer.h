@@ -45,7 +45,7 @@ unsigned char RingBuffer_Pop(RingBuffer *rb, void *out_element);
 unsigned char RingBuffer_Front(const RingBuffer *rb, void *out_element);
 
 /* Get/Peek Functions */
-inline unsigned char RingBuffer_Get(const RingBuffer *rb, void *out_element)
+static inline unsigned char RingBuffer_Get(const RingBuffer *rb, void *out_element)
 {
     return RingBuffer_Front(rb, out_element); // alias for Front
 }
