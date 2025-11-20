@@ -5,14 +5,11 @@ A small header-only starter project with modern C++ data structures.
 
     custom-data-structures/
     ├─ include/
-    │   └─ mcds/
-    │       ├─ ring_buffer.hpp
-    │       ├─ static_vector.hpp
-    │       └─ algorithms.hpp
+    │   └─ ring_buffer.h
     ├─ tests/
-    │   └─ test_ring_buffer.cpp
+    │   └─ test_ring_buffer.c
     ├─ benchmarks/
-    │   └─ bench_ring_buffer.cpp
+    │   └─ bench_ring_buffer.c
     ├─ CMakeLists.txt
     ├─ README.md
     └─ LICENSE
