@@ -1,6 +1,6 @@
 #include "ring_buffer.h"
 #if (configUSE_MEMORY_FUNCTIONS == 1)
-#include <string.h>
+#include <string.h> // memcpy, memset
 #endif
 
 /*
@@ -23,11 +23,14 @@ void RingBuffer_Init(RingBuffer *rb,
 #endif
                      size_t element_size, size_t capacity)
 {
-    #if (configUSE_STATIC_ALLOCATION == 1)
+    if ((!rb) || (element_size == 0) || (capacity == 0))
+        return;
+
+#if (configUSE_STATIC_ALLOCATION == 1)
     rb->buffer = (uint8_t *)storage;
-    #else
+#else
     rb->buffer = buffer;
-    #endif
+#endif
     rb->element_size = element_size;
     rb->capacity = capacity;
     rb->head = 0;
