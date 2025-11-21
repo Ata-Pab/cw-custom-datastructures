@@ -73,19 +73,47 @@ unsigned char Vector_Remove(Vector *v, size_t index, void *out_value)
 /* Get/Peek Functions */
 unsigned char Vector_Get(const Vector *v, size_t index, void *out)
 {
+    if (!v || !out || index >= v->size)
+        return 0;
+
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    memcpy(out, v->buffer + index * v->element_size, v->element_size);
+#else
+    // Manual copy
+    size_t i;
+    for (i = 0; i < v->element_size; i++)
+    {
+        ((uint8_t *)out)[i] = v->buffer[index * v->element_size + i];
+    }
+#endif
+    return 1;
 }
 
 unsigned char Vector_Set(Vector *v, size_t index, const void *value)
 {
+    if (!v || !value || index >= v->size)
+        return 0;
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    memcpy(v->buffer + index * v->element_size, value, v->element_size);
+#else
+    // Manual copy
+    size_t i;
+    for (i = 0; i < v->element_size; i++)
+    {
+        v->buffer[index * v->element_size + i] = ((const uint8_t *)value)[i];
+    }
+#endif
+    return 1;
 }
 
 void *Vector_Data(Vector *v)
 {
-
-} // direct pointer
+    return v ? (void *)v->buffer : NULL;
+}
 
 const void *Vector_ConstData(const Vector *v)
 {
+    return v ? (const void *)v->buffer : NULL;
 }
 
 /* Memory Management Functions */
