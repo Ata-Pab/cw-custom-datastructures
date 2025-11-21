@@ -15,9 +15,19 @@
  * author: Atalay PABUŞÇU
  */
 
-void RingBuffer_Init(RingBuffer *rb, uint8_t *buffer, size_t element_size, size_t capacity)
+void RingBuffer_Init(RingBuffer *rb,
+#if (configUSE_STATIC_ALLOCATION == 1)
+                     void *storage,
+#else
+                     uint8_t *buffer,
+#endif
+                     size_t element_size, size_t capacity)
 {
+    #if (configUSE_STATIC_ALLOCATION == 1)
+    rb->buffer = (uint8_t *)storage;
+    #else
     rb->buffer = buffer;
+    #endif
     rb->element_size = element_size;
     rb->capacity = capacity;
     rb->head = 0;
@@ -176,7 +186,7 @@ size_t RingBuffer_GetRange(const RingBuffer *rb,
 {
     size_t available = RingBuffer_Size(rb);
     size_t to_copy = (count < available) ? count : available;
-    
+
     for (size_t i = 0; i < to_copy; i++)
     {
         RingBuffer_GetAt(rb, i, (unsigned char *)out_buffer + (i * rb->element_size));

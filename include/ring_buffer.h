@@ -30,8 +30,23 @@ typedef struct
 #endif
 } RingBuffer;
 
+#if (configUSE_STATIC_ALLOCATION == 1)
+#define RINGBUFFER_STATIC(type, capacity, name)     \
+    typedef struct                                  \
+    {                                               \
+        RingBuffer base;                            \
+        uint8_t storage[(capacity) * sizeof(type)]; \
+    } name;
+#endif
+
 /* Initialize RingBuffer with provided buffer, element size, and capacity */
-void RingBuffer_Init(RingBuffer *rb, uint8_t *buffer, size_t element_size, size_t capacity);
+void RingBuffer_Init(RingBuffer *rb,
+#if (configUSE_STATIC_ALLOCATION == 1)
+                     void *storage,
+#else
+                     uint8_t *buffer,
+#endif
+                     size_t element_size, size_t capacity);
 
 /* RingBuffer status control functions */
 unsigned char RingBuffer_IsEmpty(const RingBuffer *rb);

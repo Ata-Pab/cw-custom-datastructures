@@ -22,7 +22,7 @@
  * Store ordering: write element -> move head
  */
 
-#define configUSE_STATIC_ALLOCATION 1 /* Static memory allocation */
+#define configUSE_STATIC_ALLOCATION 0 /* Static memory allocation */
 #define configUSE_MEMORY_FUNCTIONS 0  /* Use memory functions like memcpy, memset from standard string library */
 #define configUSE_OVERWRITE_MODE 1    /* Enable overwrite on full buffer when pushing new elements */
 #define configUSE_ISR_SAFE_DESIGN 1   /* Make Ring Buffer operations safe for use in Interrupt Service Routines (ISRs) */
