@@ -2,6 +2,8 @@
     "files.associations": {
         "ring_buffer.h": "c",
         "vector": "c",
-        "string.h": "c"
+        "string.h": "c",
+        "vector.h": "c",
+        "vectorconfig.h": "c"
     }
 }
