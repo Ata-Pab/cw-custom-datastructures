@@ -1,6 +1,9 @@
 #include "vector.h"
 #if (configUSE_MEMORY_FUNCTIONS == 1)
-#include <string.h>
+#include <string.h> // memcpy, memset
+#endif
+#if (configUSE_STATIC_ALLOCATION == 0)
+#include <stdlib.h> // malloc, realloc, free
 #endif
 
 /*
@@ -17,24 +20,37 @@
 void Vector_Init(Vector *vec,
 #if (configUSE_STATIC_ALLOCATION == 1)
                  void *storage,
-#else
-                 uint8_t *buffer,
 #endif
                  size_t element_size, size_t capacity)
 {
+    if ((!vec) || (element_size == 0) || (capacity == 0))
+        return;
+
+    vec->element_size = element_size;
+    vec->capacity = capacity;
+    vec->size = 0;
+
+#if (configUSE_STATIC_ALLOCATION == 1)
+    vec->buffer = (uint8_t *)storage;
+#else
+    vec->buffer = (uint8_t *)malloc(element_size * capacity);
+#endif
 }
 
 /* Vector status control functions */
 size_t Vector_Size(const Vector *v)
 {
+    return v ? v->size : 0;
 }
 
 size_t Vector_Capacity(const Vector *v)
 {
+    return v ? v->capacity : 0;
 }
 
 unsigned char Vector_IsEmpty(const Vector *v)
 {
+    return v ? (v->size == 0) : 1;
 }
 
 /* Vector data manipulation functions */

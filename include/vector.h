@@ -37,8 +37,6 @@ typedef struct
 void Vector_Init(Vector *vec,
 #if (configUSE_STATIC_ALLOCATION == 1)
                  void *storage,
-#else
-                 uint8_t *buffer,
 #endif
                  size_t element_size, size_t capacity);
 /* Vector status control functions */
