@@ -6,7 +6,7 @@
 #include "RingBufferConfig.h"
 
 /*
- * Ring Buffer (Circular Buffer) implementation in C
+ * Ring Buffer (Circular Buffer) implementation
  * This implementation supports generic data types by using void pointers.
  * The user must provide a pre-allocated buffer and specify the size of each element.
  *
