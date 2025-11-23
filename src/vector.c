@@ -56,10 +56,57 @@ unsigned char Vector_IsEmpty(const Vector *v)
 /* Vector data manipulation functions */
 unsigned char Vector_PushBack(Vector *v, const void *value)
 {
+    if (!v || !value)
+    {
+        return 0;
+    }
+
+    if (v->size == v->capacity)
+    {
+#if (configUSE_STATIC_ALLOCATION == 1)
+        return 0; // cannot grow
+#else
+        size_t new_cap = (v->capacity == 0) ? 1 : (v->capacity * 2);
+        if (!Vector_Reserve(v, new_cap))
+            return 0;
+#endif
+    }
+
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    memcpy(v->buffer + v->size * v->element_size, value, v->element_size);
+#else
+    for (size_t i = 0; i < v->element_size; i++)
+    {
+        v->buffer[v->size * v->element_size + i] = ((const unsigned char *)value)[i];
+    }
+#endif
+    v->size++;
+    
+    return 1;
 }
 
 unsigned char Vector_PopBack(Vector *v, void *out_value)
 {
+    if (!v || v->size == 0)
+        return 0;
+
+    v->size--;
+
+    if (out_value)
+    {
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+        memcpy(out_value,
+               v->buffer + v->size * v->element_size,
+               v->element_size);
+#else
+        for (size_t i = 0; i < v->element_size; i++)
+        {
+            ((unsigned char *)out_value)[i] = v->buffer[v->size * v->element_size + i];
+        }
+#endif
+    }
+
+    return 1;
 }
 
 unsigned char Vector_Insert(Vector *v, size_t index, const void *value)
