@@ -5,18 +5,27 @@ A small header-only starter project with modern C++ data structures.
 
     custom-data-structures/
     ├─ include/
-    │   └─ ring_buffer.h
+    │   ├─ ring_buffer.h
+    │   ├─ RingBufferConfig.h
+    │   ├─ vector.h
+    │   └─ VectorConfig.h
     ├─ tests/
-    │   └─ test_ring_buffer.c
-    ├─ benchmarks/
-    │   └─ bench_ring_buffer.c
+    │   ├─ test_ring_buffer.c
+    │   └─ test_vector.c
+    ├─ src/
+    │   ├─ ring_buffer.c
+    │   └─ vector.c
     ├─ CMakeLists.txt
     ├─ README.md
     └─ LICENSE
 
 ## Design Principles
 
-
+This library is designed with the following principles in mind:
+- **Performance**: The data structures are optimized for speed and low latency, making them suitable for real-time applications.
+- **Efficiency**: Memory usage is minimized to ensure that the data structures can operate effectively in resource-constrained environments.
+- **Simplicity**: The API is designed to be easy to use and understand, allowing developers to quickly integrate the data structures into their projects.
+- **Embedded System Focus**: Special attention is given to the needs of embedded systems, including considerations for limited memory and processing power. See compiler switches in RingBufferConfig.h and VectorConfig.h for more details.
 
 ## Building
 
