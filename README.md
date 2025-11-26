@@ -25,7 +25,7 @@ This library is designed with the following principles in mind:
 - **Performance**: The data structures are optimized for speed and low latency, making them suitable for real-time applications.
 - **Efficiency**: Memory usage is minimized to ensure that the data structures can operate effectively in resource-constrained environments.
 - **Simplicity**: The API is designed to be easy to use and understand, allowing developers to quickly integrate the data structures into their projects.
-- **Embedded System Focus**: Special attention is given to the needs of embedded systems, including considerations for limited memory and processing power. See compiler switches in RingBufferConfig.h and VectorConfig.h for more details.
+- **Embedded System Focus**: Special attention is given to the needs of embedded systems, including considerations for limited memory and processing power. See compiler switches in [RingBufferConfig.h](include/RingBufferConfig.h) and [VectorConfig.h](include/VectorConfig.h) for more details.
 
 ## Building
 
