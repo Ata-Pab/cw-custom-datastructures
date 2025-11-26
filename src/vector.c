@@ -53,6 +53,17 @@ unsigned char Vector_IsEmpty(const Vector *v)
     return v ? (v->size == 0) : 1;
 }
 
+static inline unsigned char Vector_IncreaCapacity_(Vector *v)
+{
+#if (configUSE_STATIC_ALLOCATION == 1)
+    return 0; // cannot grow
+#else
+    size_t new_cap = (v->capacity == 0) ? 1 : (v->capacity * 2);
+    if (!Vector_Reserve(v, new_cap))
+        return 0;
+#endif
+}
+
 /* Vector data manipulation functions */
 unsigned char Vector_PushBack(Vector *v, const void *value)
 {
@@ -63,13 +74,10 @@ unsigned char Vector_PushBack(Vector *v, const void *value)
 
     if (v->size == v->capacity)
     {
-#if (configUSE_STATIC_ALLOCATION == 1)
-        return 0; // cannot grow
-#else
-        size_t new_cap = (v->capacity == 0) ? 1 : (v->capacity * 2);
-        if (!Vector_Reserve(v, new_cap))
-            return 0;
-#endif
+        if (!Vector_IncreaCapacity_(v))
+        {
+            return 0; // failed to increase capacity
+        }
     }
 
 #if (configUSE_MEMORY_FUNCTIONS == 1)
@@ -81,7 +89,7 @@ unsigned char Vector_PushBack(Vector *v, const void *value)
     }
 #endif
     v->size++;
-    
+
     return 1;
 }
 
@@ -109,8 +117,50 @@ unsigned char Vector_PopBack(Vector *v, void *out_value)
     return 1;
 }
 
+// Insert at arbitrary index: shift forward
 unsigned char Vector_Insert(Vector *v, size_t index, const void *value)
 {
+    if (!v || !value)
+    {
+        return 0;
+    }
+    if (index > v->size)
+    {
+        return 0; // invalid index
+    }
+
+    if (v->size == v->capacity)
+    {
+        if (!Vector_IncreaCapacity_(v))
+        {
+            return 0; // failed to increase capacity
+        }
+    }
+
+#if (configUSE_MEMORY_FUNCTIONS == 1)
+    // shift items
+    memmove(
+        v->buffer + (index + 1) * v->element_size,
+        v->buffer + index * v->element_size,
+        (v->size - index) * v->element_size);
+
+    memcpy(v->buffer + index * v->element_size, value, v->element_size);
+#else
+    // Manual shift
+    size_t i;
+    for (i = v->size; i > index; i--)
+    {
+        // shift element at i-1 to i
+        size_t j;
+        for (j = 0; j < v->element_size; j++)
+        {
+            v->buffer[i * v->element_size + j] = v->buffer[(i - 1) * v->element_size + j];
+        }
+    }
+#endif
+    v->size++;
+
+    return 1;
 }
 
 unsigned char Vector_Remove(Vector *v, size_t index, void *out_value)

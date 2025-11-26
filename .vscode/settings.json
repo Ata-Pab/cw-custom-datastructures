@@ -4,6 +4,7 @@
         "vector": "c",
         "string.h": "c",
         "vector.h": "c",
-        "vectorconfig.h": "c"
+        "vectorconfig.h": "c",
+        "stdlib.h": "c"
     }
 }
